@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker with localStorage</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 350px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 8px;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9f9f9;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .remove-btn {
+            background: red;
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .total {
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Expense Tracker</h2>
+
+        <form id="expense-form">
+            <input type="text" id="expense-name" placeholder="Expense name" required />
+            <input type="number" id="expense-amount" placeholder="Amount" required />
+            <button type="submit">Add Expense</button>
+        </form>
+
+        <ul id="expense-list"></ul>
+        <div class="total">Total: ₹<span id="total">0</span></div>
+    </div>
+
+    <script>
+        const expenseForm = document.getElementById('expense-form');
+        const expenseName = document.getElementById('expense-name');
+        const expenseAmount = document.getElementById('expense-amount');
+        const expenseList = document.getElementById('expense-list');
+        const totalDisplay = document.getElementById('total');
+
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+        function renderExpenses() {
+            expenseList.innerHTML = '';
+            let total = 0;
+
+            expenses.forEach((expense, index) => {
+                total += expense.amount;
+
+                const li = document.createElement('li');
+                li.innerHTML = `
+          ${expense.name} - ₹${expense.amount.toFixed(2)}
+          <button class="remove-btn" onclick="removeExpense(${index})">X</button>
+          `;
+                expenseList.appendChild(li);
+            });
+
+            totalDisplay.textContent = total.toFixed(2);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+        }
+
+        // Add new expense
+        expenseForm.addEventListener('submit', e => {
+            e.preventDefault();
+
+            const name = expenseName.value.trim();
+            const amount = parseFloat(expenseAmount.value);
+
+            if (name === '' || isNaN(amount) || amount <= 0) {
+                alert('Please enter valid name and amount!');
+                return;
+            }
+
+            expenses.push({ name, amount });
+            expenseName.value = '';
+            expenseAmount.value = '';
+
+            renderExpenses();
+        });
+
+        function removeExpense(index) {
+            expenses.splice(index, 1);
+            renderExpenses();
+        }
+        renderExpenses();
+    </script>
+
+</body>
+
+</html>
